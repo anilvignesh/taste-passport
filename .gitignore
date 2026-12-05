@@ -1,0 +1,12 @@
+# Downloaded packages and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Vercel and local settings
+.vercel/
+.env
+.env.*
+
+# macOS
+.DS_Store

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your taste graph</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#08080A}
+a{color:#E3C38B}a:hover{color:#F3DDB0}
+.fp-grid{background-color:#0D0D10;background-image:radial-gradient(rgba(244,241,234,0.07) 1px,transparent 1px);background-size:18px 18px}
+@keyframes fpPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.fp-pop{animation:fpPop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fpHalo{from{transform:scale(1);opacity:.55}to{transform:scale(1.9);opacity:0}}
+.fp-halo{animation:fpHalo 2.4s ease-out infinite}
+@keyframes fpFlow{to{background-position:12px 0}}
+.fp-flow{background-image:repeating-linear-gradient(90deg,#E3C38B 0 6px,transparent 6px 12px)!important;background-color:transparent!important;animation:fpFlow .6s linear infinite;height:2px!important}
+@keyframes fpBlink{50%{opacity:.25}}
+.fp-live{animation:fpBlink 1.6s ease-in-out infinite}
+.fp-node{transition:opacity .25s ease}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 24px 28px; background: #08080A; font-family: 'Inter Tight', system-ui, sans-serif; color: #F4F1EA; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 3px; color: #E3C38B">FOOD PASSPORT</span>
+<a href="Rewards.dc.html" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: #16161A; border: 1px solid rgba(227,195,139,0.3); color: #F4F1EA; font-size: 13px; font-weight: 600; text-decoration: none">
+<span style="width: 14px; height: 10px; border-radius: 2px; background: linear-gradient(115deg,#7A5A2E,#F3DDB0,#8C6A3A)"></span>3 offers</a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: -0.3px">Your taste, <span style="font-style: italic; color: #E3C38B">mapped.</span></h1>
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="fp-live" style="width: 7px; height: 7px; border-radius: 50%; background: #7FE0B0"></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: #A09D96">LEARNING FROM 3 SOURCES · {{ signalCount }} SIGNALS</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.pressed }}" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.fg }}; font: inherit; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap">
+<span style="width: 7px; height: 7px; border-radius: 50%; background: {{ f.dot }}"></span>{{ f.label }}
+</button>
+</sc-for>
+</div>
+
+<div ref="{{ stageRef }}" class="fp-grid" onPointerMove="{{ stageMove }}" onPointerUp="{{ stageUp }}" onPointerCancel="{{ stageUp }}" style="position: relative; width: 342px; height: 400px; flex-shrink: 0; border-radius: 22px; border: 1px solid rgba(255,255,255,0.07); overflow: hidden; touch-action: none">
+<sc-for list="{{ edges }}" as="e" hint-placeholder-count="0">
+<span class="{{ e.cls }}" style="position: absolute; left: {{ e.x }}px; top: {{ e.y }}px; width: {{ e.len }}px; height: 1px; background-color: {{ e.color }}; transform: rotate({{ e.angle }}deg); transform-origin: 0 50%; opacity: {{ e.opacity }}; pointer-events: none"></span>
+</sc-for>
+<sc-for list="{{ nodes }}" as="n" hint-placeholder-count="0">
+<button type="button" class="fp-node" onPointerDown="{{ n.down }}" onClick="{{ n.tap }}" aria-pressed="{{ n.pressed }}" aria-label="{{ n.aria }}" style="position: absolute; left: {{ n.left }}px; top: {{ n.top }}px; width: {{ n.box }}px; height: {{ n.box }}px; padding: 0; border: 0; background: transparent; cursor: grab; display: flex; align-items: center; justify-content: center; opacity: {{ n.opacity }}; touch-action: none">
+<sc-if value="{{ n.isYou }}" hint-placeholder-val="{{ false }}">
+<span class="fp-halo" style="position: absolute; width: {{ n.d }}px; height: {{ n.d }}px; border-radius: 50%; border: 1px solid #E3C38B"></span>
+</sc-if>
+<span class="fp-pop" style="animation-delay: {{ n.delay }}ms; width: {{ n.d }}px; height: {{ n.d }}px; box-sizing: border-box; border-radius: 50%; background: {{ n.fill }}; border: 1.5px solid {{ n.color }}; box-shadow: 0 0 {{ n.glowSize }}px {{ n.glow }}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 18px; color: #0A0A0B">{{ n.inner }}</span>
+<span style="position: absolute; top: {{ n.labelTop }}px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 500; color: {{ n.labelColor }}; pointer-events: none">{{ n.label }}</span>
+</button>
+</sc-for>
+<button type="button" onClick="{{ shuffle }}" aria-label="Re-arrange graph" style="position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M15 9a6 6 0 11-1.8-4.3M15 3v3.5h-3.5" stroke="#8A8781" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</div>
+
+<div style="flex-grow: 1; border-radius: 20px; background: #131316; border: 1px solid rgba(255,255,255,0.07); padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: {{ sel.color }}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ sel.color }}"></span>{{ sel.catLabel }}</span>
+<span style="font-size: 12px; color: #8A8781">{{ sel.sources }}</span>
+</div>
+<span style="font-family: 'Instrument Serif', serif; font-size: 28px; line-height: 1.05">{{ sel.label }}</span>
+<span style="font-size: 14px; color: #A09D96">{{ sel.note }}</span>
+<div style="display: flex; gap: 6px; margin-top: 2px; overflow: hidden">
+<sc-for list="{{ sel.links }}" as="l" hint-placeholder-count="3">
+<button type="button" onClick="{{ l.go }}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: #1B1B1F; color: #D8D4CC; font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer">{{ l.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ noSel }}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.1">Tap any node to see<br>why it’s in your passport.</span>
+<span style="font-size: 13px; color: #8A8781">Drag nodes to rearrange. Your graph grows with every order.</span>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: null, filter: 'all' };
+    this.W = 342; this.H = 400;
+    this.cats = {
+      you: { color: '#F4F1EA', label: 'YOU' },
+      cuisine: { color: '#F2A07B', label: 'CUISINE' },
+      dish: { color: '#E3C38B', label: 'DISH' },
+      place: { color: '#9DB4FF', label: 'PLACE' },
+      habit: { color: '#7FE0B0', label: 'HABIT' }
+    };
+    this.nodes = [
+      { id: 'you', label: 'You', cat: 'you', r: 26, x: 171, y: 200, note: 'Everything here links back to you.', src: 'All sources' },
+      { id: 'si', label: 'South Indian', cat: 'cuisine', r: 13, x: 95, y: 110, note: 'Your most ordered cuisine.', src: 'Swiggy · Zomato' },
+      { id: 'hy', label: 'Hyderabadi', cat: 'cuisine', r: 11, x: 250, y: 110, note: 'Weekend orders lean this way.', src: 'Swiggy' },
+      { id: 'jp', label: 'Japanese', cat: 'cuisine', r: 10, x: 70, y: 230, note: 'A newer taste, and growing.', src: 'Zomato' },
+      { id: 'dosa', label: 'Masala dosa', cat: 'dish', r: 9, x: 60, y: 50, note: 'Ordered most on weekend mornings.', src: 'Swiggy' },
+      { id: 'kaapi', label: 'Filter coffee', cat: 'dish', r: 8, x: 160, y: 45, note: 'Usually added to breakfast orders.', src: 'Swiggy · Gmail' },
+      { id: 'biryani', label: 'Biryani', cat: 'dish', r: 12, x: 290, y: 50, note: 'Your most re-ordered dish.', src: 'Swiggy · Zomato' },
+      { id: 'ramen', label: 'Ramen', cat: 'dish', r: 8, x: 60, y: 320, note: 'Often ordered near your office.', src: 'Zomato' },
+      { id: 'home', label: '[Your area]', cat: 'place', r: 10, x: 220, y: 345, note: 'Where most of your orders arrive.', src: 'Location · Swiggy' },
+      { id: 'work', label: '[Office area]', cat: 'place', r: 9, x: 120, y: 330, note: 'Weekday lunch orders land here.', src: 'Location · Zomato' },
+      { id: 'late', label: 'Late-night', cat: 'habit', r: 9, x: 290, y: 280, note: 'Orders placed after 11 pm.', src: 'Swiggy · Gmail' },
+      { id: 'brunch', label: 'Weekend brunch', cat: 'habit', r: 9, x: 70, y: 160, note: 'Saturday and Sunday mornings.', src: 'Zomato · Gmail' },
+      { id: 'spicy', label: 'Spicy', cat: 'habit', r: 10, x: 295, y: 190, note: 'You often pick the spicier option.', src: 'Swiggy' }
+    ];
+    this.nodes.forEach((n, i) => { n.vx = 0; n.vy = 0; n.i = i; n.x0 = n.x; n.y0 = n.y; });
+    this.byId = {};
+    this.nodes.forEach((n) => { this.byId[n.id] = n; });
+    const pairs = [['you','si'],['you','hy'],['you','jp'],['you','home'],['you','work'],['you','late'],['you','brunch'],['you','spicy'],
+      ['si','dosa'],['si','kaapi'],['hy','biryani'],['jp','ramen'],['biryani','spicy'],['biryani','late'],['ramen','work'],['kaapi','brunch'],['dosa','brunch'],['home','late']];
+    this.edges = pairs.map(([a, b]) => ({ a: this.byId[a], b: this.byId[b], L: a === 'you' ? 118 : 78 }));
+    this.adj = {};
+    this.nodes.forEach((n) => { this.adj[n.id] = []; });
+    this.edges.forEach((e) => { this.adj[e.a.id].push(e.b.id); this.adj[e.b.id].push(e.a.id); });
+    this.drag = null; this.suppress = false; this.raf = null; this.still = 0;
+    this.tick = this.tick.bind(this);
+    this.stageRef = (el) => { this.stage = el; };
+  }
+  componentDidMount() { this.kick(); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); }
+  kick() { this.still = 0; if (!this.raf && typeof requestAnimationFrame !== 'undefined') this.raf = requestAnimationFrame(this.tick); }
+  tick() {
+    this.raf = null;
+    const energy = this.step();
+    this.forceUpdate();
+    if (energy > 0.06 || this.drag) this.still = 0; else this.still++;
+    if (this.still < 30) this.raf = requestAnimationFrame(this.tick);
+  }
+  step() {
+    const N = this.nodes, W = this.W, H = this.H;
+    for (let i = 0; i < N.length; i++) {
+      for (let j = i + 1; j < N.length; j++) {
+        const a = N[i], b = N[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d2 = dx * dx + dy * dy;
+        if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
+        const d = Math.sqrt(d2);
+        let f = 1400 / d2;
+        const minD = a.r + b.r + 34;
+        if (d < minD) f += (minD - d) * 0.08;
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+      }
+    }
+    this.edges.forEach((e) => {
+      const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
+      const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      const f = (d - e.L) * 0.018;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      e.a.vx += fx; e.a.vy += fy; e.b.vx -= fx; e.b.vy -= fy;
+    });
+    let energy = 0;
+    const dragId = this.drag && this.drag.moved ? this.drag.id : null;
+    N.forEach((n) => {
+      if (n.id === dragId) { n.vx = 0; n.vy = 0; return; }
+      if (n.id === 'you' && dragId !== 'you') {
+        n.vx += (W / 2 - n.x) * 0.06; n.vy += (H / 2 - n.y) * 0.06;
+      } else {
+        n.vx += (W / 2 - n.x) * 0.003; n.vy += (H / 2 - n.y) * 0.003;
+      }
+      n.vx *= 0.8; n.vy *= 0.8;
+      const sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+      if (sp > 12) { n.vx *= 12 / sp; n.vy *= 12 / sp; }
+      const px = n.x, py = n.y;
+      n.x += n.vx; n.y += n.vy;
+      this.clamp(n);
+      if (n.x !== px + n.vx) n.vx = 0;
+      if (n.y !== py + n.vy) n.vy = 0;
+      energy = Math.max(energy, Math.abs(n.x - px) + Math.abs(n.y - py));
+    });
+    return energy;
+  }
+  clamp(n) {
+    const padX = n.id === 'you' ? n.r + 6 : 46;
+    n.x = Math.min(this.W - padX, Math.max(padX, n.x));
+    n.y = Math.min(this.H - n.r - 24, Math.max(n.r + 10, n.y));
+  }
+  rgba(hex, a) {
+    const v = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')';
+  }
+  select(id) { this.setState({ sel: this.state.sel === id ? null : id }); }
+  renderVals() {
+    const st = this.state;
+    const sel = st.sel ? this.byId[st.sel] : null;
+    const nb = sel ? this.adj[sel.id] : [];
+    const inFilter = (n) => st.filter === 'all' || n.cat === st.filter || n.cat === 'you';
+    const lit = (n) => inFilter(n) && (!sel || n.id === sel.id || nb.indexOf(n.id) >= 0);
+    const edges = this.edges.map((e) => {
+      const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
+      const hot = sel && (e.a.id === sel.id || e.b.id === sel.id);
+      const on = lit(e.a) && lit(e.b);
+      return {
+        x: e.a.x.toFixed(1), y: e.a.y.toFixed(1),
+        len: Math.sqrt(dx * dx + dy * dy).toFixed(1),
+        angle: (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2),
+        color: 'rgba(244,241,234,0.22)',
+        cls: hot ? 'fp-flow' : '',
+        opacity: hot ? '1' : (on ? '1' : '0.15')
+      };
+    });
+    const nodes = this.nodes.map((n) => {
+      const c = this.cats[n.cat].color;
+      const isYou = n.id === 'you';
+      const d = n.r * 2;
+      const box = Math.max(44, d + 10);
+      const chosen = sel && sel.id === n.id;
+      return {
+        label: isYou ? '' : n.label,
+        inner: isYou ? 'You' : '',
+        isYou,
+        d, box,
+        left: (n.x - box / 2).toFixed(1), top: (n.y - box / 2).toFixed(1),
+        labelTop: Math.round(box / 2 + n.r + 4),
+        color: c,
+        fill: isYou || chosen ? c : '#0E0E11',
+        glow: this.rgba(c, chosen ? 0.6 : 0.3),
+        glowSize: chosen ? 22 : (isYou ? 30 : 12),
+        labelColor: chosen ? c : '#D8D4CC',
+        opacity: lit(n) ? '1' : '0.22',
+        delay: n.i * 70,
+        pressed: chosen ? 'true' : 'false',
+        aria: n.label + ', ' + this.cats[n.cat].label.toLowerCase(),
+        down: (ev) => {
+          this.suppress = false;
+          this.drag = { id: n.id, moved: false, sx: ev.clientX, sy: ev.clientY };
+          try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (err) {}
+        },
+        tap: () => { if (this.suppress) { this.suppress = false; return; } this.select(n.id); }
+      };
+    });
+    const fdefs = [['all', 'All', '#F4F1EA'], ['cuisine', 'Cuisines', '#F2A07B'], ['dish', 'Dishes', '#E3C38B'], ['place', 'Places', '#9DB4FF'], ['habit', 'Habits', '#7FE0B0']];
+    const filters = fdefs.map(([id, label, dot]) => {
+      const on = st.filter === id;
+      return {
+        label, dot,
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#F4F1EA' : '#131316',
+        fg: on ? '#0A0A0B' : '#D8D4CC',
+        border: on ? '#F4F1EA' : 'rgba(255,255,255,0.08)',
+        pick: () => this.setState({ filter: id, sel: null })
+      };
+    });
+    const selVals = sel ? {
+      label: sel.label,
+      note: sel.note,
+      sources: sel.src,
+      color: this.cats[sel.cat].color,
+      catLabel: this.cats[sel.cat].label,
+      links: nb.slice(0, 3).map((id) => ({ label: this.byId[id].label, go: () => this.setState({ sel: id }) }))
+    } : { label: '', note: '', sources: '', color: '#F4F1EA', catLabel: '', links: [] };
+    return {
+      edges, nodes, filters,
+      sel: selVals,
+      hasSel: !!sel,
+      noSel: !sel,
+      signalCount: this.nodes.length - 1,
+      stageRef: this.stageRef,
+      stageMove: (ev) => {
+        const dr = this.drag;
+        if (!dr || !this.stage) return;
+        if (!dr.moved && Math.abs(ev.clientX - dr.sx) + Math.abs(ev.clientY - dr.sy) < 5) return;
+        dr.moved = true;
+        const r = this.stage.getBoundingClientRect();
+        const sc = r.width / this.W;
+        const n = this.byId[dr.id];
+        n.x = (ev.clientX - r.left) / sc; n.y = (ev.clientY - r.top) / sc;
+        this.clamp(n);
+        this.kick();
+      },
+      stageUp: () => {
+        if (this.drag) { if (this.drag.moved) this.suppress = true; this.drag = null; this.kick(); }
+      },
+      shuffle: () => {
+        this.nodes.forEach((n) => { n.x = n.x0 + (Math.random() - 0.5) * 60; n.y = n.y0 + (Math.random() - 0.5) * 60; n.vx = 0; n.vy = 0; });
+        this.setState({ sel: null });
+        this.kick();
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
