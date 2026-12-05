@@ -4,6 +4,7 @@ import { Heading } from '../components/ui';
 import { SCREENS } from '.';
 
 const STATE_LINKS: [string, string][] = [
+  ['/screen/1.3?mode=login', 'Log in with phone number'],
   ['/screen/3.1?state=loading', 'Loading state'],
   ['/screen/3.1?state=empty', 'Empty state'],
   ['/screen/3.1?state=error', 'Error state'],
@@ -37,6 +38,10 @@ export function ScreenIndex() {
           </Link>
         ))}
       </div>
+      <div className="section-label">OTHER PAGES</div>
+      <a className="state-link" href="/signup/index.html">
+        Sign-up page
+      </a>
       <div className="section-label">STATE PREVIEWS</div>
       {STATE_LINKS.map(([to, label]) => (
         <Link className="state-link" key={to} to={to}>

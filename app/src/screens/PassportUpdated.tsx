@@ -2,7 +2,7 @@ import { Heading, Primary, TextButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
 
 export function PassportUpdated() {
-  const { state, setSaveFlow, go } = useApp();
+  const { state, setAuthFlow, go } = useApp();
   return (
     <>
       <Heading
@@ -25,7 +25,7 @@ export function PassportUpdated() {
           <TextButton
             label="Save my passport"
             onClick={() => {
-              setSaveFlow(true);
+              setAuthFlow('save');
               go('1.3');
             }}
           />

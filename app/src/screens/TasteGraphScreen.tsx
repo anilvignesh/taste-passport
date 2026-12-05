@@ -3,7 +3,7 @@ import { Heading, Primary, TextButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
 
 export function TasteGraphScreen() {
-  const { state, current, setSaveFlow, go } = useApp();
+  const { state, current, setAuthFlow, go } = useApp();
   return (
     <>
       <Heading
@@ -21,7 +21,7 @@ export function TasteGraphScreen() {
           <Primary
             label="Save my passport"
             onClick={() => {
-              setSaveFlow(true);
+              setAuthFlow('save');
               go('1.3');
             }}
           />

@@ -4,7 +4,7 @@ import { restaurant } from '../data/mock';
 import { useApp } from '../state/AppContext';
 
 export function TableWelcome() {
-  const { go, startNew } = useApp();
+  const { go, startNew, setAuthFlow } = useApp();
   return (
     <>
       <Heading
@@ -47,7 +47,13 @@ export function TableWelcome() {
             go('2.1');
           }}
         />
-        <TextButton label="I already have a passport" onClick={() => go('1.2')} />
+        <TextButton
+          label="I already have a passport"
+          onClick={() => {
+            setAuthFlow('login');
+            go('1.3');
+          }}
+        />
         <p className="fine">No app to download. Just good food.</p>
       </div>
     </>

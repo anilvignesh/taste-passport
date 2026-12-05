@@ -4,7 +4,7 @@ import { track } from '../lib/analytics';
 import { useApp } from '../state/AppContext';
 
 export function OtpCode() {
-  const { setState, go, saveFlow } = useApp();
+  const { state, setState, go, authFlow } = useApp();
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -13,6 +13,20 @@ export function OtpCode() {
     const t = window.setTimeout(() => setTimer(timer - 1), 1000);
     return () => clearTimeout(t);
   }, [timer]);
+  const verify = (code: string) => {
+    if (code.length !== 6) {
+      setError(true);
+      return;
+    }
+    if (authFlow === 'login') {
+      track('passport_login');
+      go('1.2');
+      return;
+    }
+    setState((s) => ({ ...s, saved: true }));
+    track('passport_saved');
+    go('4.5');
+  };
   return (
     <>
       <Heading
@@ -22,7 +36,7 @@ export function OtpCode() {
             Enter your six-digit <i>code.</i>
           </>
         }
-        sub="Enter the 6-digit code. Any six digits work for this prototype."
+        sub={`Sent to +91 ${state.phone || '98xxx xxxxx'}. Any six digits work for this prototype.`}
       />
       <label className="section-label" htmlFor="otp">
         VERIFICATION CODE
@@ -35,8 +49,10 @@ export function OtpCode() {
         maxLength={6}
         value={otp}
         onChange={(e) => {
-          setOtp(e.target.value.replace(/\D/g, ''));
+          const code = e.target.value.replace(/\D/g, '').slice(0, 6);
+          setOtp(code);
           setError(false);
+          if (code.length === 6) verify(code);
         }}
         placeholder="000000"
       />
@@ -45,18 +61,7 @@ export function OtpCode() {
         {timer > 0 ? `Resend code in ${timer}s` : 'Resend code'}
       </button>
       <div className="bottom">
-        <Primary
-          label="Verify and save"
-          onClick={() => {
-            if (otp.length !== 6) {
-              setError(true);
-              return;
-            }
-            setState((s) => ({ ...s, saved: true }));
-            track('passport_saved');
-            go(saveFlow ? '4.5' : '2.1');
-          }}
-        />
+        <Primary label={authFlow === 'login' ? 'Verify and log in' : 'Verify and save'} onClick={() => verify(otp)} />
       </div>
     </>
   );

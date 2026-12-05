@@ -9,13 +9,13 @@ export function WelcomeBack() {
   return (
     <>
       <Heading
-        eyebrow="WELCOME BACK"
+        eyebrow="LOGGED IN"
         title={
           <>
-            Find your saved <i>passport.</i>
+            Your saved <i>passports.</i>
           </>
         }
-        sub="Pick a demo passport to bring your taste back to the table."
+        sub="Pick yours to bring your taste back to the table. These are demo passports in this prototype."
       />
       {passports.map((p) => (
         <button
