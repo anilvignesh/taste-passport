@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "cd app && npm install",
+  "buildCommand": "cd app && npm run build",
+  "outputDirectory": "app/dist",
+  "rewrites": [
+    { "source": "/signup", "destination": "/signup/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
