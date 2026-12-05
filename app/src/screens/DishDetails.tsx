@@ -1,14 +1,26 @@
-import { DishWarning, Heading, Primary, SectionLabel, TextButton, UnconfirmedNote } from '../components/ui';
+import { useState } from 'react';
+import { Icon } from '../components/Icon';
+import { useCloseSheet } from '../components/Sheet';
+import { DishWarning, Heading, prefersReducedMotion, SectionLabel, UnconfirmedNote } from '../components/ui';
 import type { Spice } from '../data/mock';
 import { canAddDish } from '../lib/ranking';
 import { useApp } from '../state/AppContext';
 
+/** Shown as a sheet over picks or the full menu. */
 export function DishDetails() {
-  const { chosen, current, dishSpice, setDishSpice, addDish, go } = useApp();
+  const { chosen, current, dishSpice, setDishSpice, addDish } = useApp();
+  const close = useCloseSheet();
+  const [added, setAdded] = useState(false);
   const words = chosen.name.split(' ');
+  const add = () => {
+    if (added || !addDish()) return;
+    setAdded(true);
+    window.setTimeout(close, prefersReducedMotion() ? 0 : 600);
+  };
   return (
     <>
       <Heading
+        level={2}
         eyebrow="TODAY’S MENU"
         title={
           <>
@@ -38,8 +50,12 @@ export function DishDetails() {
         ))}
       </div>
       <div className="bottom">
-        <Primary label={`Add for ${current.name}`} onClick={addDish} disabled={!canAddDish(current, chosen)} />
-        <TextButton label="Back to menu" onClick={() => go('3.3')} />
+        <button className="primary" onClick={add} disabled={!canAddDish(current, chosen)} aria-live="polite">
+          <span>{added ? `Added for ${current.name}` : `Add for ${current.name}`}</span>
+          <span className="arrow" aria-hidden="true">
+            <Icon name={added ? 'check' : 'arrow'} />
+          </span>
+        </button>
       </div>
     </>
   );

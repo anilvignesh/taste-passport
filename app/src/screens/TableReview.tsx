@@ -1,12 +1,37 @@
+import { Fragment, useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { DishWarning, Heading, Primary, TextButton, UNCONFIRMED_TEXT } from '../components/ui';
-import { tableBlocked } from '../lib/session';
+import { tableBlocked, type CartItem } from '../lib/session';
 import { useApp } from '../state/AppContext';
 
 export function TableReview() {
   const { state, setState, confirmed, send, go } = useApp();
   const total = state.cart.reduce((n, x) => n + x.dish.price, 0);
   const sentCount = state.sentOrder?.items.length ?? 0;
+  const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null);
+  useEffect(() => {
+    if (!removed) return;
+    const t = window.setTimeout(() => setRemoved(null), 5000);
+    return () => clearTimeout(t);
+  }, [removed]);
+  const remove = (i: number) => {
+    setRemoved({ item: state.cart[i], index: i });
+    setState((s) => ({ ...s, cart: s.cart.filter((_, j) => j !== i) }));
+  };
+  const undo = () => {
+    if (!removed) return;
+    setState((s) => ({
+      ...s,
+      cart: [...s.cart.slice(0, removed.index), removed.item, ...s.cart.slice(removed.index)],
+    }));
+    setRemoved(null);
+  };
+  const undoRow = removed && (
+    <div className="undo-row" role="status">
+      <span>Removed {removed.item.dish.name}</span>
+      <TextButton label="Undo" onClick={undo} />
+    </div>
+  );
   return (
     <>
       <Heading
@@ -18,11 +43,12 @@ export function TableReview() {
         }
         sub="Each dish is checked against its guest’s diet and allergies."
       />
-      {state.cart.length ? (
-        state.cart.map((item, i) => {
-          const guest = state.guests.find((g) => g.id === item.guestId);
-          return (
-            <div className="review-item" key={`${item.dish.id}-${i}`}>
+      {state.cart.map((item, i) => {
+        const guest = state.guests.find((g) => g.id === item.guestId);
+        return (
+          <Fragment key={`${item.dish.id}-${i}`}>
+            {removed?.index === i && undoRow}
+            <div className="review-item">
               <div>
                 <strong>{item.dish.name}</strong>
                 <p>
@@ -30,16 +56,15 @@ export function TableReview() {
                 </p>
                 {guest && <DishWarning dish={item.dish} guest={guest} />}
               </div>
-              <button
-                aria-label={`Remove ${item.dish.name}`}
-                onClick={() => setState((s) => ({ ...s, cart: s.cart.filter((_, j) => j !== i) }))}
-              >
+              <button aria-label={`Remove ${item.dish.name}`} onClick={() => remove(i)}>
                 <Icon name="close" />
               </button>
             </div>
-          );
-        })
-      ) : (
+          </Fragment>
+        );
+      })}
+      {removed && removed.index >= state.cart.length && undoRow}
+      {!state.cart.length && !removed && (
         <div className="empty">Your table is empty. Add a dish from your picks to get started.</div>
       )}
       {sentCount > 0 && (

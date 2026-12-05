@@ -1,5 +1,6 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Icon } from '../components/Icon';
-import { DishCard, Heading, Primary, TextButton, UnconfirmedNote } from '../components/ui';
+import { DishCard, Heading, prefersReducedMotion, TextButton, UnconfirmedNote } from '../components/ui';
 import { menu, restaurant } from '../data/mock';
 import { rankDishes } from '../lib/ranking';
 import { useApp } from '../state/AppContext';
@@ -11,6 +12,31 @@ export function Picks() {
   const picks = rankDishes(current, menu, state.tune, confirmed);
   const who = current.name === 'You' ? 'you' : current.name;
   const n = picks.length;
+  const list = useRef<HTMLDivElement>(null);
+  const lastTops = useRef(new Map<string, number>());
+  const order = picks.map((x) => x.dish.id).join(',');
+  // When picks reorder (after tuning), slide each card from its old place to its new one.
+  useLayoutEffect(() => {
+    const cards = [...(list.current?.querySelectorAll<HTMLElement>('[data-dish]') ?? [])];
+    const tops = new Map(cards.map((el) => [el.dataset.dish!, el.getBoundingClientRect().top]));
+    if (!prefersReducedMotion() && lastTops.current.size) {
+      for (const el of cards) {
+        const before = lastTops.current.get(el.dataset.dish!);
+        const after = tops.get(el.dataset.dish!)!;
+        const frames =
+          before === undefined
+            ? [
+                { opacity: 0, transform: 'translateY(8px)' },
+                { opacity: 1, transform: 'none' },
+              ]
+            : before !== after
+              ? [{ transform: `translateY(${before - after}px)` }, { transform: 'none' }]
+              : null;
+        if (frames) el.animate(frames, { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    }
+    lastTops.current = tops;
+  }, [order]);
   return (
     <>
       <Heading
@@ -47,9 +73,13 @@ export function Picks() {
         </button>
       </div>
       <UnconfirmedNote />
-      {picks.map((x) => (
-        <DishCard key={x.dish.id} dish={x.dish} reason={x.reason} />
-      ))}
+      <div ref={list}>
+        {picks.map((x) => (
+          <div key={x.dish.id} data-dish={x.dish.id}>
+            <DishCard dish={x.dish} reason={x.reason} />
+          </div>
+        ))}
+      </div>
       <button className="outline" onClick={() => go('3.3')}>
         Browse full menu{' '}
         <span>
@@ -57,10 +87,19 @@ export function Picks() {
         </span>
       </button>
       <div className="bottom">
-        <Primary
-          label={`Review table${state.cart.length ? ` · ${state.cart.length}` : ''}`}
-          onClick={() => go('3.6')}
-        />
+        <button className="primary" onClick={() => go('3.6')}>
+          <span>
+            Review table
+            {state.cart.length > 0 && (
+              <span key={state.cart.length} className="fp-rise" style={{ display: 'inline-block' }}>
+                &nbsp;· {state.cart.length}
+              </span>
+            )}
+          </span>
+          <span className="arrow" aria-hidden="true">
+            <Icon name="arrow" />
+          </span>
+        </button>
         <TextButton label="Edit passport" onClick={() => go('2.8')} />
       </div>
     </>
