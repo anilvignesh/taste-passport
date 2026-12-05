@@ -15,7 +15,7 @@ export function Building() {
         eyebrow="MADE JUST FOR YOU"
         title={
           <>
-            Building your taste <i>passport.</i>
+            Building your food <i>passport.</i>
           </>
         }
         sub="Turning your three answers into tags and filters for tonight’s menu."

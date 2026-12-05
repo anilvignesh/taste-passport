@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-`app/` contains the Vite, React and TypeScript Taste Passport prototype. Mock restaurant, menu and passport data live in `app/src/data/`; ranking and analytics live in `app/src/lib/`; shared components live in `app/src/components/`. The root-level `*.dc.html` files and `canvas.json` are design references, not runnable application screens. Read `Screen Plan.md` for the product flow and rules.
+`app/` contains the Vite, React and TypeScript Food Passport prototype. Mock restaurant, menu and passport data live in `app/src/data/`; ranking and analytics live in `app/src/lib/`; shared components live in `app/src/components/`. The root-level `*.dc.html` files and `canvas.json` are design references, not runnable application screens. Read `Screen Plan.md` for the product flow and rules.
 
 ## Development and Verification
 

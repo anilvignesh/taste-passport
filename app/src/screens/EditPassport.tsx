@@ -16,7 +16,7 @@ export function EditPassport() {
         eyebrow="MAKE IT YOURS"
         title={
           <>
-            Edit your taste <i>passport.</i>
+            Edit your food <i>passport.</i>
           </>
         }
         sub="Remove a taste tag or add an allergy before exploring."

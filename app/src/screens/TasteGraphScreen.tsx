@@ -7,7 +7,7 @@ export function TasteGraphScreen() {
   return (
     <>
       <Heading
-        eyebrow="YOUR TASTE PASSPORT"
+        eyebrow="YOUR FOOD PASSPORT"
         title={
           <>
             Your taste, <i>mapped.</i>

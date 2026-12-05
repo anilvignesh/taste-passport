@@ -1,4 +1,4 @@
-# Taste Passport prototype
+# Food Passport prototype
 
 Run `npm install`, then `npm run dev` and open the URL Vite prints with `/t/demo/12`. Visit `/screens` to inspect every screen and the state previews. Run `npm test` for ranking tests and `npm run build` for a production build.
 

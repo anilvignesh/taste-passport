@@ -266,7 +266,7 @@ export function App() {
       <main className="phone">
         <div className="topbar">
           <Link to={HOME} className="brand">
-            TASTE PASSPORT
+            FOOD PASSPORT
           </Link>
           <Link to="/screens" className="index-link">
             All screens

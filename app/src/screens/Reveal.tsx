@@ -19,14 +19,14 @@ export function Reveal() {
         eyebrow="STAMPED TODAY"
         title={
           <>
-            Your taste passport is <i>ready.</i>
+            Your food passport is <i>ready.</i>
           </>
         }
         sub="Built from your three answers. Edit anything that looks wrong."
       />
       <div className="reveal">
         <div className="reveal-cover">
-          <div className="mono">TASTE PASSPORT</div>
+          <div className="mono">FOOD PASSPORT</div>
           <div className="seal">
             <Icon name="emblem" />
           </div>
