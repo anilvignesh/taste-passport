@@ -113,7 +113,7 @@
   document.getElementById('signup').addEventListener('submit', function (e) {
     e.preventDefault();
     if (phone.value.length > 0 && phone.value.length !== 10) { err.textContent = 'Enter your 10-digit mobile number.'; phone.focus(); return; }
-    window.location.href = '/t/demo/12';
+    window.location.href = phone.value ? '/t/demo/12?phone=' + phone.value : '/t/demo/12';
   });
 </script>
 </body>

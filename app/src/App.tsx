@@ -5,7 +5,22 @@ import { Sheet } from './components/Sheet';
 import { menu, restaurant, type Dish, type Passport, type Spice } from './data/mock';
 import { track } from './lib/analytics';
 import { canAddDish, rankDishes, SPICE_TUNES, type Tune } from './lib/ranking';
-import { isKnownTable, load, restorePassport, save, sendOrder, shouldTrackQr, startPassport } from './lib/session';
+import {
+  isKnownTable,
+  learnFromOrder,
+  load,
+  loadBook,
+  markPaid,
+  restorePassport,
+  save,
+  saveToBook,
+  sendOrder,
+  shouldTrackQr,
+  startPassport,
+  storeBook,
+  type Book,
+} from './lib/session';
+import { ENABLE_ACCOUNT_LINKING } from './config';
 import { withAnswerTags } from './lib/tags';
 import { SCREENS } from './screens';
 import { ScreenIndex } from './screens/ScreenIndex';
@@ -65,6 +80,12 @@ export function App() {
   const [authFlow, setAuthFlow] = useState<'save' | 'login'>('save');
   const [sheetBase, setSheetBase] = useState('3.1');
   const starterAt = useRef(Date.now());
+  const signupPhone = useRef('');
+  const [book, setBook] = useState<Book>(loadBook);
+  const updateBook = (next: Book) => {
+    setBook(next);
+    storeBook(next);
+  };
 
   const current = state.guests.find((g) => g.id === state.active) || state.guests[0];
   const chosen = menu.find((d) => d.id === selectedDish) || menu[0];
@@ -72,6 +93,12 @@ export function App() {
   useEffect(() => save(state), [state]);
   useEffect(() => {
     if (path === '/signup') window.location.replace('/signup/index.html');
+    if (path === '/') navigate(HOME, { replace: true });
+    const phone = query.get('phone') ?? '';
+    if (/^\d{10}$/.test(phone)) {
+      signupPhone.current = phone;
+      setState((s) => ({ ...s, phone }));
+    }
     if (query.get('mode') === 'login') setAuthFlow('login');
   }, [path, query]);
   useEffect(() => {
@@ -165,10 +192,10 @@ export function App() {
     },
     finishStarter: () => {
       track('starter_completed', { seconds: Math.round((Date.now() - starterAt.current) / 1000), guest: current.id });
-      go('2.6');
+      go(ENABLE_ACCOUNT_LINKING ? '2.4' : '2.6');
     },
     startNew: () => {
-      setState(startPassport);
+      setState((s) => ({ ...startPassport(s), phone: signupPhone.current }));
       starterAt.current = Date.now();
     },
     restore: (p) => setState((s) => restorePassport(s, p)),
@@ -179,6 +206,28 @@ export function App() {
       track('order_sent', { items: state.cart.length, total: state.cart.reduce((n, x) => n + x.dish.price, 0) });
       setState((s) => sendOrder(s, Date.now()));
       go('3.7');
+    },
+    book,
+    openSave: () => {
+      setAuthFlow('save');
+      go(state.phone.length === 10 ? '1.4' : '1.3');
+    },
+    savePassport: (phone) => {
+      updateBook(saveToBook(book, phone, current));
+      setState((s) => ({ ...s, saved: true }));
+    },
+    learnFromMeal: () => {
+      const items = state.sentOrder?.items ?? [];
+      const guests = state.guests.map((g) => learnFromOrder(g, items, state.rated));
+      setState((s) => ({ ...s, guests }));
+      const me = guests.find((g) => g.id === state.active);
+      if (state.saved && state.phone.length === 10 && me) updateBook(saveToBook(book, state.phone, me));
+    },
+    pay: () => setState(markPaid),
+    endVisit: () => {
+      setState((s) => startPassport(s));
+      signupPhone.current = '';
+      navigate(HOME);
     },
   };
 

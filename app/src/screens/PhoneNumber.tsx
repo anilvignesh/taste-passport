@@ -1,9 +1,11 @@
+import { useNavigate } from 'react-router-dom';
 import { Heading, Primary, TextButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
 
 export function PhoneNumber() {
   const { state, setState, go, authFlow, startNew } = useApp();
   const login = authFlow === 'login';
+  const navigate = useNavigate();
   return (
     <>
       <Heading
@@ -51,7 +53,7 @@ export function PhoneNumber() {
             }}
           />
         ) : (
-          <TextButton label="Not now" onClick={() => go('4.5')} />
+          <TextButton label="Not now" onClick={() => navigate(-1)} />
         )}
         <p className="fine">Prototype only. No message will be sent.</p>
       </div>

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Icon } from '../components/Icon';
-import { DishCard, Heading, prefersReducedMotion, TextButton, UnconfirmedNote } from '../components/ui';
+import { DishCard, Heading, prefersReducedMotion, Primary, TextButton, UnconfirmedNote } from '../components/ui';
 import { menu, restaurant } from '../data/mock';
 import { rankDishes } from '../lib/ranking';
 import { useApp } from '../state/AppContext';
@@ -8,7 +8,7 @@ import { useApp } from '../state/AppContext';
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 
 export function Picks() {
-  const { state, current, confirmed, go } = useApp();
+  const { state, current, confirmed, go, markStarterStart } = useApp();
   const picks = rankDishes(current, menu, state.tune, confirmed);
   const who = current.name === 'You' ? 'you' : current.name;
   const n = picks.length;
@@ -37,6 +37,30 @@ export function Picks() {
     }
     lastTops.current = tops;
   }, [order]);
+  if (current.diet === '')
+    return (
+      <>
+        <Heading
+          eyebrow={`${restaurant.name.toUpperCase()} · TABLE ${restaurant.table}`}
+          title={
+            <>
+              Finish {who === 'you' ? 'your' : `${who}’s`} <i>questions.</i>
+            </>
+          }
+          sub="Three quick taps on spice, diet and allergies, then the picks appear here."
+        />
+        <div className="bottom">
+          <Primary
+            label="Answer the three questions"
+            onClick={() => {
+              markStarterStart();
+              go('2.1');
+            }}
+          />
+          <TextButton label="Switch guest" onClick={() => go('3.5')} />
+        </div>
+      </>
+    );
   return (
     <>
       <Heading

@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Heading, Primary, TextButton } from '../components/ui';
 import { track } from '../lib/analytics';
 import { useApp } from '../state/AppContext';
 
 export function Consent() {
   const { source, setSource, setState, go } = useApp();
+  const [query] = useSearchParams();
+  // From the sign-up offer (2.4) we carry on building the passport; from the wait (4.2) we go back there.
+  const after = query.get('from') === '2.4' ? '2.6' : '4.2';
   const [consented, setConsented] = useState(false);
   const [importing, setImporting] = useState(false);
   const link = () => {
@@ -13,7 +17,7 @@ export function Consent() {
     window.setTimeout(() => {
       setState((s) => ({ ...s, linked: s.linked.includes(source) ? s.linked : [...s.linked, source] }));
       track('account_linked', { source });
-      go('4.2');
+      go(after);
     }, 900);
   };
   return (
@@ -50,7 +54,7 @@ export function Consent() {
           onClick={link}
           disabled={!consented || importing}
         />
-        <TextButton label="Maybe later" onClick={() => go('2.6')} />
+        <TextButton label="Maybe later" onClick={() => go(after)} />
       </div>
     </>
   );

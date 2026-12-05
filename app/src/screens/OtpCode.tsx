@@ -4,7 +4,7 @@ import { track } from '../lib/analytics';
 import { useApp } from '../state/AppContext';
 
 export function OtpCode() {
-  const { state, setState, go, authFlow } = useApp();
+  const { state, go, authFlow, savePassport } = useApp();
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -23,7 +23,7 @@ export function OtpCode() {
       go('1.2');
       return;
     }
-    setState((s) => ({ ...s, saved: true }));
+    savePassport(state.phone);
     track('passport_saved');
     go('4.5');
   };

@@ -1,7 +1,7 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react';
 import type { Dish, Passport, Spice } from '../data/mock';
 import type { Tune } from '../lib/ranking';
-import type { State } from '../lib/session';
+import type { Book, State } from '../lib/session';
 
 export type App = {
   state: State;
@@ -31,6 +31,18 @@ export type App = {
   startNew: () => void;
   restore: (p: Passport) => void;
   send: () => void;
+  /** Passports saved on this phone. */
+  book: Book;
+  /** Open the save flow: straight to the code if we already have the number. */
+  openSave: () => void;
+  /** Save the active passport under this number. */
+  savePassport: (phone: string) => void;
+  /** After rating: learn from the order and update the saved passport. */
+  learnFromMeal: () => void;
+  /** The bill is settled. */
+  pay: () => void;
+  /** Finish the visit and go back to the table welcome. */
+  endVisit: () => void;
 };
 
 export const AppContext = createContext<App | null>(null);

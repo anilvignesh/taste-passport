@@ -2,7 +2,7 @@ import { Heading, Primary, TextButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
 
 export function PassportUpdated() {
-  const { state, setAuthFlow, go } = useApp();
+  const { state, openSave, go } = useApp();
   return (
     <>
       <Heading
@@ -21,15 +21,7 @@ export function PassportUpdated() {
       </div>
       <div className="bottom">
         <Primary label="Explore my taste graph" onClick={() => go('4.6')} />
-        {!state.saved && (
-          <TextButton
-            label="Save my passport"
-            onClick={() => {
-              setAuthFlow('save');
-              go('1.3');
-            }}
-          />
-        )}
+        {!state.saved && <TextButton label="Save my passport" onClick={openSave} />}
       </div>
     </>
   );

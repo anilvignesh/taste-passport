@@ -3,7 +3,7 @@ import { Heading, Primary, TextButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
 
 export function TasteGraphScreen() {
-  const { state, current, setAuthFlow, go } = useApp();
+  const { state, current, openSave, go, endVisit } = useApp();
   return (
     <>
       <Heading
@@ -17,16 +17,16 @@ export function TasteGraphScreen() {
       />
       <TasteGraph passport={current} order={state.sentOrder?.items ?? []} rated={state.rated} />
       <div className="bottom">
-        {!state.saved && (
-          <Primary
-            label="Save my passport"
-            onClick={() => {
-              setAuthFlow('save');
-              go('1.3');
-            }}
-          />
+        {!state.saved && <Primary label="Save my passport" onClick={openSave} />}
+        {state.paid ? (
+          state.saved ? (
+            <Primary label="Done for today" onClick={endVisit} />
+          ) : (
+            <TextButton label="Done for today" onClick={endVisit} />
+          )
+        ) : (
+          <TextButton label="Back to table" onClick={() => go('3.1')} />
         )}
-        <TextButton label="Back to table" onClick={() => go('3.1')} />
       </div>
     </>
   );

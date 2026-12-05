@@ -14,7 +14,7 @@ export function LinkOffer() {
         }
         sub="Link an account to enrich your passport. You can always do this later."
       />
-      <Primary label="Explore connections" onClick={() => go('2.5')} />
+      <Primary label="Explore connections" onClick={() => go('2.5?from=2.4')} />
       <TextButton label="Later" onClick={() => go('2.6')} />
     </>
   );
