@@ -15,6 +15,12 @@ export function Scratch({
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [revealed, setRevealed] = useState(saved);
+  const [gone, setGone] = useState(saved);
+  useEffect(() => {
+    if (!revealed || gone) return;
+    const t = window.setTimeout(() => setGone(true), 500);
+    return () => clearTimeout(t);
+  }, [revealed, gone]);
   const [copied, setCopied] = useState(false);
   const reveal = useCallback(() => {
     if (revealed) return;
@@ -67,10 +73,11 @@ export function Scratch({
         <div className="scratch-offer">
           <span>{offer.restaurant}</span>
           <strong>{offer.title}</strong>
-          <span className="mono">{offer.code}</span>
+          <span className={`mono ${revealed && !saved ? 'fp-rise' : ''}`}>{offer.code}</span>
         </div>
-        {!revealed && (
+        {!gone && (
           <canvas
+            className={revealed ? 'fading' : ''}
             ref={canvas}
             width={600}
             height={240}

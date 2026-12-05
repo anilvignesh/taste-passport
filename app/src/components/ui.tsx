@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { Dish, Passport } from '../data/mock';
 import { allergyClashes } from '../lib/ranking';
 import { useApp } from '../state/AppContext';
@@ -7,11 +7,22 @@ import { Icon } from './Icon';
 export const UNCONFIRMED_TEXT =
   'Ingredients not confirmed by the restaurant — dishes may contain allergens that aren’t listed. Check with your server.';
 
-export function Heading({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
+export function Heading({
+  eyebrow,
+  title,
+  sub,
+  level = 1,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  sub?: string;
+  level?: 1 | 2;
+}) {
+  const H = level === 1 ? 'h1' : 'h2';
   return (
     <header className="heading">
       <div className="eyebrow">{eyebrow}</div>
-      <h1>{title}</h1>
+      <H tabIndex={-1}>{title}</H>
       {sub && <p>{sub}</p>}
     </header>
   );
@@ -115,4 +126,18 @@ export function DishCard({ dish, reason }: { dish: Dish; reason?: string }) {
       </span>
     </button>
   );
+}
+
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Let a tapped choice show as selected for a moment, then move on. Ignores repeat taps. */
+export function useGoAfterTap(ms = 200) {
+  const { go } = useApp();
+  const busy = useRef(false);
+  return (screen: string) => {
+    if (busy.current) return false;
+    busy.current = true;
+    window.setTimeout(() => go(screen), prefersReducedMotion() ? 0 : ms);
+    return true;
+  };
 }

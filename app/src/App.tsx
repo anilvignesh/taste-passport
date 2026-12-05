@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icon } from './components/Icon';
+import { Sheet } from './components/Sheet';
 import { menu, restaurant, type Dish, type Passport, type Spice } from './data/mock';
 import { track } from './lib/analytics';
 import { canAddDish, rankDishes, SPICE_TUNES, type Tune } from './lib/ranking';
@@ -12,6 +13,8 @@ import { EmptyState, ErrorState, LoadingState, NotFound } from './screens/StateP
 import { AppContext, type App as AppValue } from './state/AppContext';
 
 const HOME = `/t/${restaurant.id}/${restaurant.table}`;
+/** Screens shown as a bottom sheet over another screen. */
+const SHEETS = ['3.2', '3.4'];
 
 function screenId(path: string) {
   if (path.startsWith('/t/')) return '1.1';
@@ -59,13 +62,18 @@ export function App() {
   const [selectedDish, setSelectedDish] = useState('d1');
   const [dishSpice, setDishSpice] = useState<Spice>('medium');
   const [source, setSource] = useState('Swiggy');
-  const [saveFlow, setSaveFlow] = useState(false);
+  const [authFlow, setAuthFlow] = useState<'save' | 'login'>('save');
+  const [sheetBase, setSheetBase] = useState('3.1');
   const starterAt = useRef(Date.now());
 
   const current = state.guests.find((g) => g.id === state.active) || state.guests[0];
   const chosen = menu.find((d) => d.id === selectedDish) || menu[0];
 
   useEffect(() => save(state), [state]);
+  useEffect(() => {
+    if (path === '/signup') window.location.replace('/signup/index.html');
+    if (query.get('mode') === 'login') setAuthFlow('login');
+  }, [path, query]);
   useEffect(() => {
     const flag = query.get('ingredients');
     if (flag === 'unconfirmed' || flag === 'confirmed')
@@ -77,7 +85,11 @@ export function App() {
   useEffect(() => {
     track('screen_viewed', { screen: id });
     if (shouldTrackQr(path, params)) trackQrOnce(params);
-    window.scrollTo(0, 0);
+    if (!SHEETS.includes(id)) window.scrollTo(0, 0);
+    // Move focus to the new screen's heading (or the open sheet's) so keyboard and screen-reader users follow.
+    const heading =
+      document.querySelector<HTMLElement>('[role=dialog] h2') ?? document.querySelector<HTMLElement>('main h1');
+    heading?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
@@ -118,8 +130,9 @@ export function App() {
     setDishSpice,
     source,
     setSource,
-    saveFlow,
-    setSaveFlow,
+    authFlow,
+    setAuthFlow,
+    sheetBase,
     markStarterStart: () => (starterAt.current = Date.now()),
     updateGuest,
     toggleAllergy: (a) =>
@@ -136,10 +149,11 @@ export function App() {
     openDish: (dish: Dish) => {
       setSelectedDish(dish.id);
       setDishSpice(dish.spice);
+      if (!SHEETS.includes(id)) setSheetBase(id);
       go('3.4');
     },
     addDish: () => {
-      if (!canAddDish(current, chosen)) return;
+      if (!canAddDish(current, chosen)) return false;
       const recommended = rankDishes(current, menu, state.tune, state.ingredientsConfirmed).some(
         (x) => x.dish.id === chosen.id,
       );
@@ -147,7 +161,7 @@ export function App() {
         ...s,
         cart: [...s.cart, { dish: chosen, guestId: s.active, spice: dishSpice, recommended }],
       }));
-      go('3.1');
+      return true;
     },
     finishStarter: () => {
       track('starter_completed', { seconds: Math.round((Date.now() - starterAt.current) / 1000), guest: current.id });
@@ -169,7 +183,23 @@ export function App() {
   };
 
   let content: ReactNode;
-  const Screen = SCREENS.find((s) => s.id === id)?.Screen;
+  let sheet: ReactNode = null;
+  const isSheet = SHEETS.includes(id);
+  // A sheet sits over the screen it was opened from: Tune over picks, Dish details over picks or the full menu.
+  const baseId = isSheet ? (id === '3.2' ? '3.1' : sheetBase) : id;
+  const Screen = SCREENS.find((s) => s.id === baseId)?.Screen;
+  if (isSheet && !stateView) {
+    const SheetScreen = SCREENS.find((s) => s.id === id)!.Screen;
+    sheet = (
+      <Sheet
+        key={id}
+        label={id === '3.2' ? 'Tune your picks' : chosen.name}
+        onClose={() => navigate(`/screen/${baseId}`, { replace: true })}
+      >
+        <SheetScreen />
+      </Sheet>
+    );
+  }
   if (id === 'index') content = <ScreenIndex />;
   else if (
     (path.startsWith('/t/') && !isKnownTable(params)) ||
@@ -193,12 +223,15 @@ export function App() {
             All screens
           </Link>
         </div>
-        {id !== 'index' && id !== '1.1' && (
+        {baseId !== 'index' && baseId !== '1.1' && (
           <button className="back" onClick={back} aria-label="Go back">
             <Icon name="back" />
           </button>
         )}
-        {content}
+        <div className="screen-enter" key={baseId}>
+          {content}
+        </div>
+        {sheet}
       </main>
     </AppContext.Provider>
   );

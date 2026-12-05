@@ -16,10 +16,13 @@ export function LiveTracker({ order }: { order?: SentOrder }) {
   return (
     <>
       {rows.map(({ item, i, left }, rank) => (
-        <div className="review-item" key={`${item.dish.id}-${i}`}>
+        <div className={`review-item ${left === 0 ? 'fp-rise' : ''}`} key={`${item.dish.id}-${i}-${left === 0}`}>
           <div>
             <strong>{item.dish.name}</strong>
-            <p>{left === 0 ? 'Ready' : rank === 0 ? 'Eat this first' : 'Being prepared'}</p>
+            <p>
+              {left > 0 && <span className="live" aria-hidden="true" />}
+              {left === 0 ? 'Ready' : rank === 0 ? 'Eat this first' : 'Being prepared'}
+            </p>
           </div>
           <span className="mono">
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} MIN

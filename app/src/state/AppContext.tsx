@@ -16,14 +16,17 @@ export type App = {
   setDishSpice: (s: Spice) => void;
   source: string;
   setSource: (s: string) => void;
-  saveFlow: boolean;
-  setSaveFlow: (v: boolean) => void;
+  /** Why the phone screens are open: saving a new passport, or logging in to a saved one. */
+  authFlow: 'save' | 'login';
+  setAuthFlow: (v: 'save' | 'login') => void;
+  /** The screen a sheet (Tune, Dish details) sits over. */
+  sheetBase: string;
   markStarterStart: () => void;
   updateGuest: (patch: Partial<Passport>) => void;
   toggleAllergy: (a: string) => void;
   toggleTune: (t: Tune) => void;
   openDish: (dish: Dish) => void;
-  addDish: () => void;
+  addDish: () => boolean;
   finishStarter: () => void;
   startNew: () => void;
   restore: (p: Passport) => void;

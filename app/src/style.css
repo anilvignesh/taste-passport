@@ -403,23 +403,9 @@ p {
   border-radius: 50%;
   font: 11px 'JetBrains Mono';
   text-transform: uppercase;
-  animation: stamp 0.5s both;
-}
-.stamps span:nth-child(2) {
-  animation-delay: 1.8s;
-}
-.stamps span:nth-child(3) {
-  animation-delay: 3.8s;
-}
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: scale(2);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  transform: rotate(var(--r, 0deg));
+  animation: fpStamp 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
 }
 .guest-row,
 .toolbar {
@@ -740,12 +726,241 @@ button.dish {
   padding: 14px 0;
   color: var(--gold-light);
 }
+
+/* Motion, from the reference designs (Main, Consent, Rewards, Passport). */
+@keyframes fpStamp {
+  0% {
+    transform: scale(1.6) rotate(var(--r, 0deg));
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.94) rotate(var(--r, 0deg));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(var(--r, 0deg));
+    opacity: 1;
+  }
+}
+@keyframes fpRise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fpPop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fpHalo {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes fpFlow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes fpBlink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes fpFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fpSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.fp-rise {
+  animation: fpRise 0.45s ease both;
+}
+.screen-enter {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  animation: fpRise 0.3s ease both;
+}
+.primary,
+.option,
+.chip,
+.outline,
+button.dish,
+.guest-switch {
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.primary:active:not(:disabled),
+.option:active,
+.chip:active,
+.outline:active,
+.guest-switch:active {
+  transform: scale(0.98);
+}
+button.dish:active {
+  transform: scale(0.99);
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+.live {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--habit);
+  margin-right: 8px;
+  vertical-align: middle;
+  animation: fpBlink 1.6s ease-in-out infinite;
+}
+.graph circle,
+.graph text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fpPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.graph g {
+  transition: opacity 0.25s ease;
+}
+.graph .halo {
+  fill: none;
+  stroke: var(--gold);
+  animation: fpHalo 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.graph-line.lit {
+  stroke-dasharray: 6 6;
+  animation: fpFlow 0.6s linear infinite;
+}
+.scratch-area canvas {
+  transition: opacity 0.5s ease;
+}
+.scratch-area canvas.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+.undo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  min-height: 64px;
+  color: var(--secondary);
+  animation: fpRise 0.3s ease both;
+}
+.undo-row .text-button {
+  margin: 0;
+}
+.building-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 40px 0 20px;
+}
+.building-tags .chip {
+  animation: fpRise 0.45s ease both;
+}
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.62);
+  animation: fpFade 0.25s ease both;
+}
+.sheet {
+  position: fixed;
+  z-index: 21;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  max-width: 430px;
+  max-height: 88svh;
+  overflow-y: auto;
+  translate: -50% 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 24px 28px;
+  animation: fpSheetUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sheet.closing {
+  animation: none;
+  transform: translateY(100%);
+  transition: transform 0.2s ease-in;
+}
+.sheet-scrim.closing {
+  opacity: 0;
+  transition: opacity 0.2s ease-in;
+}
+.sheet-grip {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto 4px;
+}
+.sheet-close {
+  float: right;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  color: var(--secondary);
+}
+.sheet .heading {
+  margin-top: 4px;
+}
+.sheet .heading h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.sheet .bottom {
+  padding-top: 20px;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

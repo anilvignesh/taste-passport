@@ -239,24 +239,29 @@ export function TasteGraph({
               />
             );
           })}
-          {nodes.map((n) => (
+          {nodes.map((n, i) => (
             <g
               key={n.id}
-              opacity={filter === 'all' || n.category === 'you' || n.category === filter ? 1 : 0.22}
               onPointerDown={(e) => {
                 drag.current = n.id;
                 e.currentTarget.setPointerCapture(e.pointerId);
                 setSelected(n.id);
               }}
-              style={{ cursor: 'grab', touchAction: 'none' }}
+              style={{
+                cursor: 'grab',
+                touchAction: 'none',
+                opacity: filter === 'all' || n.category === 'you' || n.category === filter ? 1 : 0.22,
+              }}
             >
+              {n.id === 'you' && <circle cx={n.x} cy={n.y} r={22} className="halo" />}
               <circle
+                style={{ animationDelay: `${i * 70}ms` }}
                 cx={n.x}
                 cy={n.y}
                 r={n.id === 'you' ? 22 : 15}
                 className={`node ${n.category} ${selected === n.id ? 'node-selected' : ''}`}
               />
-              <text x={n.x} y={n.y + 31} textAnchor="middle">
+              <text x={n.x} y={n.y + 31} textAnchor="middle" style={{ animationDelay: `${i * 70 + 120}ms` }}>
                 {n.label}
               </text>
             </g>

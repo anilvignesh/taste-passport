@@ -1,9 +1,10 @@
-import { Heading, Options } from '../components/ui';
+import { Heading, Options, useGoAfterTap } from '../components/ui';
 import type { Spice } from '../data/mock';
 import { useApp } from '../state/AppContext';
 
 export function StarterSpice() {
-  const { current, updateGuest, go } = useApp();
+  const { current, updateGuest } = useApp();
+  const goAfterTap = useGoAfterTap();
   return (
     <>
       <Heading
@@ -19,8 +20,7 @@ export function StarterSpice() {
         items={['mild', 'medium', 'very spicy']}
         selected={[current.spice]}
         onClick={(x) => {
-          updateGuest({ spice: x as Spice });
-          go('2.2');
+          if (goAfterTap('2.2')) updateGuest({ spice: x as Spice });
         }}
       />
       <div className="bottom fine">Your picks get better as we learn what you love.</div>
