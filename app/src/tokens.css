@@ -1,1 +1,16 @@
-:root{--bg:#08080A;--surface:#131316;--surface2:#1B1B1F;--border:rgba(255,255,255,.08);--text:#F4F1EA;--secondary:#b8b5ae;--label:#aaa7a1;--gold:#E3C38B;--gold-light:#F3DDB0;--cuisine:#F2A07B;--dish:#E3C38B;--place:#9DB4FF;--habit:#7FE0B0;--foil:linear-gradient(115deg,#7A5A2E 0%,#E9CF9D 28%,#A57E45 48%,#F3DDB0 66%,#8C6A3A 100%)}
+:root {
+  --bg: #08080a;
+  --surface: #131316;
+  --surface2: #1b1b1f;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f4f1ea;
+  --secondary: #b8b5ae;
+  --label: #aaa7a1;
+  --gold: #e3c38b;
+  --gold-light: #f3ddb0;
+  --cuisine: #f2a07b;
+  --dish: #e3c38b;
+  --place: #9db4ff;
+  --habit: #7fe0b0;
+  --foil: linear-gradient(115deg, #7a5a2e 0%, #e9cf9d 28%, #a57e45 48%, #f3ddb0 66%, #8c6a3a 100%);
+}
