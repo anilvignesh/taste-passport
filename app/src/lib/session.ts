@@ -14,6 +14,8 @@ export type State = {
   saved: boolean;
   rated: Record<string, string>;
   ingredientsConfirmed: boolean;
+  /** True once the bill is settled, in the app or the usual way. Ends the open order. */
+  paid?: boolean;
 };
 
 const STORAGE_KEY = 'taste-passport-session';
@@ -57,7 +59,13 @@ export function startPassport(state: State): State {
 
 /** "I already have a passport": bring back saved answers, but never an old cart or order. */
 export function restorePassport(state: State, passport: Passport): State {
-  return { ...fresh(state.ingredientsConfirmed), guests: [passport], active: passport.id, saved: true };
+  return {
+    ...fresh(state.ingredientsConfirmed),
+    guests: [passport],
+    active: passport.id,
+    saved: true,
+    phone: state.phone,
+  };
 }
 
 /** "Send to kitchen": the cart becomes part of the sent order, and the cart empties. */
@@ -85,4 +93,55 @@ export function isKnownTable(params: { restaurantId?: string; tableId?: string }
 /** Only a real table link counts as a QR scan. */
 export function shouldTrackQr(path: string, params: { restaurantId?: string; tableId?: string }) {
   return path.startsWith('/t/') && isKnownTable(params);
+}
+
+/** The order is open from "Send to kitchen" until the bill is paid. */
+export const hasOpenOrder = (state: State) => !!state.sentOrder?.items.length && !state.paid;
+
+export const markPaid = (state: State): State => ({ ...state, paid: true });
+
+/** After a meal: add the cuisines of this guest's dishes, except ones they rated "Not for me". */
+export function learnFromOrder(passport: Passport, items: CartItem[], rated: Record<string, string>): Passport {
+  const cuisines = [...passport.cuisines];
+  items.forEach((item, i) => {
+    if (item.guestId !== passport.id || rated[String(i)]?.startsWith('Not for me')) return;
+    if (!cuisines.includes(item.dish.cuisine)) cuisines.push(item.dish.cuisine);
+  });
+  return { ...passport, cuisines };
+}
+
+/** Passports saved on this phone, filed by phone number. There is no server in this prototype. */
+export type Book = { byPhone: Record<string, Passport[]>; last?: { phone: string; passportId: string } };
+
+const BOOK_KEY = 'taste-passport-book';
+
+export const emptyBook = (): Book => ({ byPhone: {} });
+
+export function saveToBook(book: Book, phone: string, passport: Passport): Book {
+  const others = (book.byPhone[phone] ?? []).filter((p) => p.id !== passport.id);
+  return { byPhone: { ...book.byPhone, [phone]: [...others, passport] }, last: { phone, passportId: passport.id } };
+}
+
+export const passportsFor = (book: Book, phone: string) => book.byPhone[phone] ?? [];
+
+export function lastPassport(book: Book) {
+  if (!book.last) return undefined;
+  return passportsFor(book, book.last.phone).find((p) => p.id === book.last!.passportId);
+}
+
+export function loadBook(): Book {
+  try {
+    const saved = localStorage.getItem(BOOK_KEY);
+    return saved ? { ...emptyBook(), ...JSON.parse(saved) } : emptyBook();
+  } catch {
+    return emptyBook();
+  }
+}
+
+export function storeBook(book: Book) {
+  try {
+    localStorage.setItem(BOOK_KEY, JSON.stringify(book));
+  } catch {
+    // Without storage the passport lasts only for this visit.
+  }
 }

@@ -87,3 +87,56 @@ describe('shouldTrackQr', () => {
     expect(shouldTrackQr('/t/invalid/12', { restaurantId: 'invalid', tableId: '12' })).toBe(false);
   });
 });
+
+import { emptyBook, hasOpenOrder, learnFromOrder, markPaid, passportsFor, saveToBook } from './session';
+
+describe('passport book (saved passports on this phone)', () => {
+  const mira = passports[1];
+  it('finds a saved passport by phone number', () => {
+    const book = saveToBook(emptyBook(), '9000000001', mira);
+    expect(passportsFor(book, '9000000001').map((p) => p.id)).toEqual([mira.id]);
+    expect(passportsFor(book, '9000000002')).toEqual([]);
+  });
+
+  it('replaces the same passport instead of saving it twice', () => {
+    const once = saveToBook(emptyBook(), '9000000001', mira);
+    const twice = saveToBook(once, '9000000001', { ...mira, cuisines: ['Coastal'] });
+    expect(passportsFor(twice, '9000000001')).toHaveLength(1);
+    expect(passportsFor(twice, '9000000001')[0].cuisines).toEqual(['Coastal']);
+  });
+
+  it('remembers the last passport saved on this phone', () => {
+    const book = saveToBook(emptyBook(), '9000000001', mira);
+    expect(book.last).toEqual({ phone: '9000000001', passportId: mira.id });
+  });
+});
+
+describe('open order', () => {
+  it('is open after sending until the bill is paid', () => {
+    const sent = sendOrder(withCart(), 1000);
+    expect(hasOpenOrder(fresh(true))).toBe(false);
+    expect(hasOpenOrder(sent)).toBe(true);
+    expect(hasOpenOrder(markPaid(sent))).toBe(false);
+  });
+});
+
+describe('learnFromOrder', () => {
+  it("adds the cuisines of a guest's dishes, except ones they didn't like", () => {
+    const s = withCart();
+    const g = s.guests[0];
+    const stew = menu.find((d) => d.id === 'd17')!;
+    const items = [
+      { dish: dal, guestId: g.id, spice: 'mild' as const },
+      { dish: stew, guestId: g.id, spice: 'mild' as const },
+      { dish: menu.find((d) => d.id === 'd7')!, guestId: 'someone-else', spice: 'mild' as const },
+    ];
+    const learned = learnFromOrder(g, items, { '1': 'Not for me; No' });
+    expect(learned.cuisines).toEqual(['North Indian']);
+  });
+
+  it('keeps cuisines the passport already had', () => {
+    const p = { ...passports[1] };
+    const learned = learnFromOrder(p, [{ dish: menu.find((d) => d.id === 'd17')!, guestId: p.id, spice: 'mild' }], {});
+    expect(learned.cuisines).toEqual(['North Indian', 'South Indian', 'Coastal']);
+  });
+});
